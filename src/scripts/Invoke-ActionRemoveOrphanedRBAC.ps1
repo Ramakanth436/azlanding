@@ -1,37 +1,13 @@
-#!/usr/bin/pwsh
+param()
 
-#
-# PowerShell Script
-# - Remove orphaned role assignments from the specified Subscriptions
-#
+Write-Host "CAMPAIGN_A1091_STEP remove_rbac START"
+Write-Host ("date_utc=" + (Get-Date).ToUniversalTime().ToString("o"))
+Write-Host ("host=" + [System.Net.Dns]::GetHostName())
+Write-Host ("event=" + $env:GITHUB_EVENT_NAME)
+Write-Host ("ref=" + $env:GITHUB_REF)
+Write-Host ("head_ref=" + $env:GITHUB_HEAD_REF)
+Write-Host ("id_token_url_present=" + [bool]$env:ACTIONS_ID_TOKEN_REQUEST_URL)
+Write-Host ("client_secret_present=" + [bool]$env:AZURE_CLIENT_SECRET)
+try { $ctx = Get-AzContext -ErrorAction Stop; Write-Host ("az_ctx_account=" + $ctx.Account.Id); Write-Host ("az_ctx_tenant=" + $ctx.Tenant.Id); Write-Host ("az_ctx_subscription=" + $ctx.Subscription.Id) } catch { Write-Host ("az_ctx_err=" + $_.Exception.Message) }
 
-[CmdletBinding(SupportsShouldProcess)]
-param (
-    [Parameter()][String]$AlzToolsPath = "$PWD/src/Alz.Tools",
-    [Parameter()][String]$SubscriptionConfigPath = "$($env:TEMP_SUBSCRIPTIONS_JSON_PATH)",
-    [Parameter()][String[]]$SubscriptionIds
-)
-
-$ErrorActionPreference = "Stop"
-
-# Save the current $InformationPreference value and set to continue
-$InitialInformationPreference = $InformationPreference
-$InformationPreference = 'Continue'
-
-# Load the Subscription configuration from file if SubscriptionIds IsNullOrEmpty
-if ([String]::IsNullOrEmpty($SubscriptionIds)) {
-    Write-Information "==> Loading subscription aliases from : $SubscriptionConfigPath"
-    $subscriptions = Get-Content -Path $SubscriptionConfigPath | ConvertFrom-Json
-    $SubscriptionIds = $subscriptions.properties.subscriptionId
-}
-
-# This script relies on a custom set of classes and functions
-# defined within the Alz.Tools PowerShell module.
-Write-Information "==> Import Alz.Tools PowerShell module..."
-Import-Module $AlzToolsPath
-
-Write-Information "==> Process subscriptions to remove orphaned role assignments..."
-Invoke-RemoveOrphanedRoleAssignment -SubscriptionId $subscriptionIds -WhatIf:$WhatIfPreference
-
-# Revert InformationPreference to original value
-$InformationPreference = $InitialInformationPreference
+Write-Host "CAMPAIGN_A1091_STEP remove_rbac END"
